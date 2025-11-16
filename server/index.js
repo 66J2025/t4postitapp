@@ -7,18 +7,37 @@ import bcrypt from "bcrypt";
 
 import PostModel from "./Models/Posts.js";
 
+import * as ENV from "./config.js";
+
 const app = express();
+
+//Middleware
+const corsOptions = {
+  origin: ENV.CLIENT_URL, //client URL local
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+  credentials: true, // Enable credentials (cookies, authorization headers, etc.)
+};
+app.use(cors(corsOptions));
 app.use(express.json());
-app.use(cors());
+
+//app.use(cors());
 
 //Database connection
-const connectString =
-  "mongodb+srv://66j2025_db_user:H123123@hamed.gnaflxx.mongodb.net/PostApp?appName=hamed";
+//const connectString = "mongodb+srv://user1:mypassword@postitcluster.yvwvqj8.mongodb.net/postITDb?appName=PostITCluster";
+const connectString = `mongodb+srv://${ENV.DB_USER}:${ENV.DB_PASSWORD}@${ENV.DB_CLUSTER}/${ENV.DB_NAME}?appName=PostITCluster`;
 
+/*
 mongoose.connect(connectString, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 });
+*/
+
+// Connect to MongoDB
+mongoose
+  .connect(connectString)
+  .then(() => console.log("✅ MongoDB connected successfully!"))
+  .catch((err) => console.error("❌ MongoDB connection error:", err));
 
 //api for user registration
 app.post("/registerUser", async (req, res) => {
@@ -104,6 +123,7 @@ app.get("/getPosts", async (req, res) => {
   }
 });
 
+//api for like and dislike
 app.put("/likePost/:postId/", async (req, res) => {
   const postId = req.params.postId; //Extract the ID of the post from the URL
   const userId = req.body.userId;
@@ -147,6 +167,13 @@ app.put("/likePost/:postId/", async (req, res) => {
   }
 });
 
+/*
 app.listen(3001, () => {
   console.log("You are connected");
+});
+*/
+
+const port = ENV.PORT || 3001;
+app.listen(port, () => {
+  console.log(`You are connected at port: ${port}`);
 });
